@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Geometría | Modo Oscuro</title>
+    <style>
+        :root {
+            --primary: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary: #0f172a;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --bg: #090d16; /* Fondo ultra oscuro profundo */
+            --card-bg: #131a26; /* Fondo de tarjetas gris azulado oscuro */
+            --text: #94a3b8; /* Texto secundario claro */
+            --text-dark: #f8fafc; /* Texto principal brillante */
+            --border: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 40px;
+        }
+
+        /* --- DASHBOARD DE ESTADÍSTICAS --- */
+        .game-bar {
+            background-color: #0b0f19;
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+
+        .progress-container {
+            width: 150px;
+            background-color: #1e293b;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--success);
+            transition: width 0.4s ease;
+        }
+
+        /* --- MENÚ INTERACTIVO --- */
+        .nav-menu {
+            display: flex;
+            background-color: #0d131f;
+            justify-content: center;
+            padding: 10px 0;
+            position: sticky;
+            top: 55px;
+            z-index: 99;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border-bottom: 3px solid var(--primary-dark);
+        }
+
+        .nav-menu a {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 8px 16px;
+            margin: 0 5px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            color: white;
+            background-color: var(--primary-dark);
+        }
+
+        /* --- ENCABEZADO --- */
+        header {
+            background: linear-gradient(135deg, #1e1b4b, #0f172a);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 2.6rem;
+            margin-bottom: 10px;
+            color: #f8fafc;
+            text-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        main {
+            max-width: 800px;
+            margin: -25px auto 0 auto;
+            padding: 0 20px;
+        }
+
+        .page-section {
+            padding-top: 100px;
+            margin-top: -60px;
+        }
+
+        .card-level {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card-level:hover {
+            transform: translateY(-2px);
+            border-color: #334155;
+        }
+
+        .level-tag {
+            background-color: #1e1b4b;
+            color: #a5b4fc;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 15px;
+            border: 1px solid #312e81;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        h2 {
+            color: var(--text-dark);
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            color: var(--primary);
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        p, ul {
+            color: var(--text);
+        }
+
+        /* --- SISTEMA DE DESAFÍOS (QUIZ / JUEGOS) --- */
+        .quiz-container {
+            margin-top: 20px;
+            background-color: #0b0f17;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .option-btn {
+            background-color: #131a26;
+            border: 1px solid #1e293b;
+            padding: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            color: #cbd5e1;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--primary);
+            background-color: #1e293b;
+            color: white;
+        }
+
+        .option-btn.correct {
+            background-color: #064e3b;
+            border-color: var(--success);
+            color: #a7f3d0;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: #4c0519;
+            border-color: var(--danger);
+            color: #fecdd3;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+            border: 1px solid transparent;
+        }
+
+        /* --- MINI JUEGO NUEVO: EL INTRUSO LÓGICO --- */
+        .game-grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .game-card {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .game-card:hover:not(.disabled) {
+            transform: scale(1.03);
+            border-color: var(--primary);
+            background: #1e1b4b;
+        }
+
+        .game-card .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .game-card .title {
+            font-weight: bold;
+            color: var(--text-dark);
+            font-size: 1rem;
+        }
+
+        .game-card.selected-wrong {
+            background-color: #4c0519;
+            border-color: var(--danger);
+        }
+
+        .game-card.selected-correct {
+            background-color: #064e3b;
+            border-color: var(--success);
+        }
+
+        /* --- RECOMPENSA FINAL --- */
+        #victory-box {
+            display: none;
+            background: linear-gradient(135deg, #1e1b4b, #311042);
+            border: 2px solid var(--primary);
+            color: #f8fafc;
+            text-align: center;
+            padding: 40px;
+            border-radius: 20px;
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.4);
+        }
+
+        .medal-icon {
+            font-size: 4.5rem;
+            margin-bottom: 15px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .btn-action {
+            display: inline-block;
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 20px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: #3730a3;
+        }
+
+        .checkbox-mission {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #0b0f17;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+
+        .checkbox-mission input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTROL DE GAMIFICACIÓN -->
+    <div class="game-bar" id="game-dashboard">
+        <div class="stat">⭐ Puntos: <span id="score-val">0</span>/100 XP</div>
+        <div class="stat">❤️ Intentos: <span id="lives-val">❤️ ❤️ ❤️</span></div>
+        <div class="stat">
+            <span>Progreso:</span>
+            <div class="progress-container">
+                <div class="progress-bar" id="p-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CINTILLO INSTITUCIONAL -->
+    <div style="background-color: #0b0f19; color: #94a3b8; padding: 12px 20px; text-align: center; font-size: 0.95rem; font-weight: 500; border-bottom: 1px solid var(--border);">
+        👨‍🏫 Docente: <span style="color: #ffffff; font-weight: bold;">Licdo. Angel Usnel Sarante Cabrera</span> | 📚 Materia: <span style="color: #ffffff; font-weight: bold;">Matemática</span>
+    </div>
+
+    <!-- MENÚ DE NAVEGACIÓN -->
+    <nav class="nav-menu">
+        <a href="#inicio" class="menu-link active" onclick="setActiveLink(this)">Inicio</a>
+        <a href="#conceptos" class="menu-link" onclick="setActiveLink(this)">Conceptos</a>
+        <a href="#actividades" class="menu-link" onclick="setActiveLink(this)">Actividades</a>
+        <a href="#nota-final" class="menu-link" onclick="setActiveLink(this)">Nota Final</a>
+    </nav>
+
+    <header>
+        <h1>Misión: Introducción a la Geometría</h1>
+        <p>Entorno virtual adaptado para el desarrollo interactivo de competencias lógicas.</p>
+    </header>
+
+    <main>
+        
+        <!-- SECCIÓN: INICIO -->
+        <div id="inicio" class="page-section">
+            <div class="card-level" style="border: 1px solid #312e81; background-color: #0b0f19;">
+                <span class="level-tag">📋 FICHA TÉCNICA DEL RECURSO</span>
+                
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95rem;">
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 10px; font-weight: bold; color: var(--text-dark); width: 35%;">Docente Diseñador:</td>
+                        <td style="padding: 10px; color: var(--text);">Licdo. Angel Usnel Sarante Cabrera <br><small style="color: #64748b;">(Especialista en Sistemas e Informática Educativa)</small></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 10px; font-weight: bold; color: var(--text-dark);">Área Curricular:</td>
+                        <td style="padding: 10px; color: var(--text);">Matemática</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 10px; font-weight: bold; color: var(--text-dark);">Nivel o Grado:</td>
+                        <td style="padding: 10px; color: var(--text);">Nivel Secundario — 4to. Grado</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 10px; font-weight: bold; color: var(--text-dark);">Tema Seleccionado:</td>
+                        <td style="padding: 10px; color: var(--text); font-style: italic;">Introducción a la Geometría (Origen, estructura lógica y elementos básicos)</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 10px; font-weight: bold; color: var(--text-dark); vertical-align: top;">Competencias Específicas:</td>
+                        <td style="padding: 10px; color: var(--text); line-height: 1.6;">
+                            • <strong>Razona y argumenta:</strong> Identifica y justifica postulados básicos y teoremas.<br>
+                            • <strong>Comunica:</strong> Expresa ideas geométricas utilizando el lenguaje matemático formal.<br>
+                            • <strong>Conecta:</strong> Vincula los orígenes históricos y conceptos con situaciones del entorno real.<br>
+                            • <strong>Resuelve problemas:</strong> Resuelve conflictos espaciales y lógicos de la vida cotidiana.<br>
+                            • <strong>Utiliza herramientas tecnológicas:</strong> Modela de forma interactiva usando GeoGebra.
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="margin-top: 25px; padding: 15px; background-color: #131a26; border: 1px dashed #334155; border-radius: 10px;">
+                    <p style="font-weight: bold; color: var(--primary); margin-bottom: 10px; font-size: 1rem;">✍ Datos del Estudiante:</p>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="student-name" placeholder="Escribe tu nombre aquí antes de empezar las actividades..." style="flex: 1; min-width: 250px; padding: 10px; background: #090d16; border: 1px solid #334155; border-radius: 6px; font-size: 0.95rem; color: white;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN: CONCEPTOS -->
+        <div id="conceptos" class="page-section">
+            <div class="card-level">
+                <span class="level-tag">📖 MARCO CONCEPTUAL</span>
+                <h2>Cimientos Teóricos de la Geometría</h2>
+                <p>Estudia y repasa los núcleos teóricos fundamentales del tema antes de proceder a los desafíos prácticos:</p>
+                
+                <h3>📍 Origen e Historia (Competencia: Conecta)</h3>
+                <p style="text-align: justify;">La palabra <strong>Geometría</strong> proviene del griego <em>"geo"</em> (tierra) y <em>"metria"</em> (medición). Nació debido a problemas prácticos: la necesidad de volver a trazar los límites de los terrenos agrícolas tras las inundaciones del Río Nilo y el diseño arquitectónico estructural.</p>
+
+                <h3>📍 Estructura Lógica de la Matemática (Competencia: Razona y Argumenta)</h3>
+                <ul>
+                    <li><strong>Postulado o Axioma:</strong> Una declaración tan evidente por sí misma que se acepta como verdadera sin demostración.</li>
+                    <li><strong>Teorema:</strong> Una afirmación que requiere una demostración lógica matemática obligatoria paso a paso.</li>
+                </ul>
+
+                <h3>📍 Elementos Primitivos (Competencia: Comunica)</h3>
+                <ul>
+                    <li><strong>El Punto:</strong> Indica una posición exacta, no tiene dimensiones ($A$).</li>
+                    <li><strong>La Recta:</strong> Sucesión infinita de puntos alineados en una sola dimensión.</li>
+                    <li><strong>El Plano:</strong> Superficie bidimensional ilimitada.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SECCIÓN: ACTIVIDADES -->
+        <div id="actividades" class="page-section">
+            
+            <!-- DESAFÍO 1 -->
+            <div class="card-level" id="lvl1">
+                <span class="level-tag">ACTIVIDAD 1 • COMPETENCIAS: CONECTA Y COMUNICA (20 XP)</span>
+                <h2>El Origen de la Medición</h2>
+                <p>Vincula la teoría histórica con las necesidades de ordenamiento territorial de las civilizaciones antiguas.</p>
+                
+                <div class="quiz-container">
+                    <p><strong>Pregunta:</strong> ¿Qué necesidad impulsó el nacimiento práctico de la geometría?</p>
+                    <div class="options-grid">
+                        <button class="option-btn" onclick="checkAnswer(this, false, 1, '¡Cerca! Pero la motivación inicial no fue el cielo, sino la tierra.')">Calcular la distancia exacta a las estrellas.</button>
+                        <button class="option-btn" onclick="checkAnswer(this, true, 1, '¡Excelente! Restablecer los límites agrícolas tras las crecidas del Nilo fue el motor de conexión real.')">Volver a medir y delimitar los terrenos agrícolas tras las inundaciones del río Nilo.</button>
+                    </div>
+                    <div class="feedback" id="fb-1"></div>
+                </div>
+            </div>
+
+            <!-- DESAFÍO 2 -->
+            <div class="card-level" id="lvl2">
+                <span class="level-tag">ACTIVIDAD 2 • COMPETENCIA: RAZONA Y ARGUMENTA (20 XP)</span>
+                <h2>Postulados vs. Teoremas</h2>
+                <p>Aplica tu razonamiento deductivo para estructurar los cimientos matemáticos.</p>
+                
+                <div class="quiz-container">
+                    <p><strong>Pregunta:</strong> Si un enunciado matemático se acepta formalmente como verdadero sin necesidad de demostración, es un...</p>
+                    <div class="options-grid">
+                        <button class="option-btn" onclick="checkAnswer(this, false, 2, 'No. Los teoremas exigen obligatoriamente una demostración paso a paso.')">Teorema formal demostrado</button>
+                        <button class="option-btn" onclick="checkAnswer(this, true, 2, '¡Brillante! Has razonado correctamente. Los postulados son axiomas iniciales autoevidentes.')">Postulado o Axioma</button>
+                    </div>
+                    <div class="feedback" id="fb-2"></div>
+                </div>
+            </div>
+
+            <!-- DESAFÍO 3 (NUEVO JUEGO INTERACTIVO: EL INTRUSO LÓGICO) -->
+            <div class="card-level" id="lvl3-game">
+                <span class="level-tag">ACTIVIDAD 3 • JUEGO: EL INTRUSO LÓGICO (20 XP)</span>
+                <h2>¿Quién no pertenece al Plano?</h2>
+                <p><strong>Misión del juego:</strong> De los 4 elementos presentados abajo, tres de ellos son representaciones e ideas abstractas pertenecientes al **Plano Bidimensional (2D)**. Haz clic en la tarjeta que representa al <strong>intruso tridimensional (3D)</strong>.</p>
+                
+                <div class="game-grid-cards" id="cards-container">
+                    <div class="game-card" onclick="playGame(this, false, 'El Cuadrado vive perfectamente en 2D (Largo y Ancho). ¡No es el intruso!')">
+                        <span class="icon">⬜</span>
+                        <span class="title">Cuadrado</span>
+                    </div>
+                    <div class="game-card" onclick="playGame(this, true, '🎯 ¡Encontraste al Intruso! El Cubo posee volumen (3 Dimensiones: largo, ancho y profundidad), por lo que rompe la bidimensionalidad ideal del plano.')">
+                        <span class="icon">📦</span>
+                        <span class="title">Cubo</span>
+                    </div>
+                    <div class="game-card" onclick="playGame(this, false, 'El Triángulo es una figura plana de tres lados, pertenece enteramente al plano.')">
+                        <span class="icon">🔺</span>
+                        <span class="title">Triángulo</span>
+                    </div>
+                    <div class="game-card" onclick="playGame(this, false, 'Una línea recta se traza infinitamente sobre un plano bidimensional. Sigue buscando.')">
+                        <span class="icon">➖</span>
+                        <span class="title">Línea Recta</span>
+                    </div>
+                </div>
+                <div class="feedback" id="fb-game"></div>
+            </div>
+
+            <!-- DESAFÍO 4 -->
+            <div class="card-level" id="lvl3">
+                <span class="level-tag">ACTIVIDAD 4 • COMPETENCIA: RESUELVE PROBLEMAS (20 XP)</span>
+                <h2>Representaciones en el Espacio</h2>
+                <p>Resuelve problemas espaciales diferenciando las limitaciones de las líneas continuas.</p>
+                
+                <div class="quiz-container">
+                    <p><strong>Pregunta:</strong> Al marcar un origen fijo "A" y extender desde allí una línea recta infinita que pasa por un punto "B", ¿qué elemento has usado?</p>
+                    <div class="options-grid">
+                        <button class="option-btn" onclick="checkAnswer(this, false, 3, 'Incorrecto. Un segmento de recta tiene principio y fin.')">Un Segmento</button>
+                        <button class="option-btn" onclick="checkAnswer(this, true, 3, '¡Correcto! Posee origen fijo pero se extiende al infinito.')">Un Rayo o Semirrecta</button>
+                    </div>
+                    <div class="feedback" id="fb-3"></div>
+                </div>
+            </div>
+
+            <!-- DESAFÍO 5 -->
+            <div class="card-level" id="lvl4">
+                <span class="level-tag">ACTIVIDAD 5 • COMPETENCIA: UTILIZA HERRAMIENTAS TECNOLÓGICAS (20 XP)</span>
+                <h2>Construcción Interactiva Dinámica</h2>
+                <p>Manipula la tecnología: abre GeoGebra, experimenta modelando un punto, recta o plano, y confirma tu progreso.</p>
+                
+                <label class="checkbox-mission">
+                    <input type="checkbox" id="m-check" onchange="completeMission()">
+                    <span>He manipulado y representado gráficamente elementos geométricos en GeoGebra.</span>
+                </label>
+                <br>
+                <center><a href="https://www.geogebra.org/geometry" target="_blank" class="btn-action">Abrir GeoGebra Geometry</a></center>
+            </div>
+        </div>
+
+        <!-- SECCIÓN: NOTA FINAL -->
+        <div id="nota-final" class="page-section">
+            <div class="card-level" id="normal-score-box" style="text-align: center; border: 1px dashed var(--border);">
+                <h2>📊 Reporte de Calificación Oficial</h2>
+                <p>Completa los retos de las actividades para registrar tus competencias.</p>
+                <div style="font-size: 2.5rem; font-weight: bold; margin: 15px 0; color: white;">
+                    <span id="score-report">0</span> / 100 XP
+                </div>
+                <p id="grade-status" style="font-weight: 600; color: #64748b;">Estatus: Evaluando Competencias</p>
+            </div>
+
+            <!-- VICTORIA -->
+            <div id="victory-box">
+                <div class="medal-icon">🏆</div>
+                <h2>¡Misión Cumplida, Geo-Maestro!</h2>
+                <p style="margin: 10px 0; font-size: 1.1rem;">Estudiante: <span id="lbl-student" style="font-weight: bold; color: var(--primary);"></span></p>
+                <p>Has demostrado dominar con éxito las competencias específicas del diseño curricular dominicano.</p>
+                <p style="font-size: 1.4rem; margin-top: 15px; font-weight: bold; color: var(--success);">Calificación Final: 100/100 (Aprobado)</p>
+                <button class="btn-action" onclick="window.location.reload();">Reiniciar Aventura</button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let score = 0;
+        let lives = 3;
+        let answeredQuestions = {1: false, 2: false, 3: false};
+        let gameDone = false;
+        let missionDone = false;
+
+        function updateGameState() {
+            document.getElementById('score-val').innerText = score;
+            document.getElementById('score-report').innerText = score;
+            
+            let hearts = "";
+            for(let i=0; i<lives; i++) hearts += "❤️ ";
+            if(lives === 0) {
+                hearts = "💥 Misión Fallida";
+                disableAllButtons();
+                document.getElementById('grade-status').innerText = "Estatus: Competencias No Logradas";
+                document.getElementById('grade-status').style.color = "var(--danger)";
+            }
+            document.getElementById('lives-val').innerText = hearts;
+
+            let totalProgress = (score / 100) * 100;
+            document.getElementById('p-bar').style.width = totalProgress + "%";
+
+            if (score >= 100) {
+                let name = document.getElementById('student-name').value || "Estudiante Autónomo";
+                document.getElementById('lbl-student').innerText = name;
+                
+                document.getElementById('lvl1').style.display = 'none';
+                document.getElementById('lvl2').style.display = 'none';
+                document.getElementById('lvl3-game').style.display = 'none';
+                document.getElementById('lvl3').style.display = 'none';
+                document.getElementById('lvl4').style.display = 'none';
+                document.getElementById('normal-score-box').style.display = 'none';
+                document.getElementById('victory-box').style.display = 'block';
+                
+                window.location.hash = "#nota-final";
+                setActiveLink(document.querySelector('a[href="#nota-final"]'));
+            }
+        }
+
+        function checkAnswer(button, isCorrect, qId, feedbackText) {
+            if (answeredQuestions[qId] || lives <= 0) return;
+            const container = button.parentElement;
+            const buttons = container.querySelectorAll('.option-btn');
+            const fbBox = document.getElementById('fb-' + qId);
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                fbBox.style.backgroundColor = "#064e3b";
+                fbBox.style.color = "#a7f3d0";
+                fbBox.style.borderColor = "var(--success)";
+                fbBox.style.display = "block";
+                fbBox.innerText = feedbackText;
+                score += 20; // 20 puntos por pregunta
+                answeredQuestions[qId] = true;
+            } else {
+                button.classList.add('wrong');
+                fbBox.style.backgroundColor = "#4c0519";
+                fbBox.style.color = "#fecdd3";
+                fbBox.style.borderColor = "var(--danger)";
+                fbBox.style.display = "block";
+                fbBox.innerText = feedbackText;
+                lives--;
+                buttons.forEach(btn => {
+                    if(!btn.classList.contains('wrong')) btn.disabled = false;
+                });
+            }
+            updateGameState();
+        }
+
+        function playGame(cardElement, isIntruso, feedbackText) {
+            if (gameDone || lives <= 0) return;
+            const fbBox = document.getElementById('fb-game');
+
+            if (isIntruso) {
+                cardElement.classList.add('selected-correct');
+                fbBox.style.backgroundColor = "#064e3b";
+                fbBox.style.color = "#a7f3d0";
+                fbBox.style.borderColor = "var(--success)";
+                fbBox.style.display = "block";
+                fbBox.innerText = feedbackText;
+                
+                // Deshabilitar tarjetas
+                document.querySelectorAll('.game-card').forEach(c => c.classList.add('disabled'));
+                score += 20;
+                gameDone = true;
+            } else {
+                cardElement.classList.add('selected-wrong');
+                fbBox.style.backgroundColor = "#4c0519";
+                fbBox.style.color = "#fecdd3";
+                fbBox.style.borderColor = "var(--danger)";
+                fbBox.style.display = "block";
+                fbBox.innerText = feedbackText;
+                lives--;
+            }
+            updateGameState();
+        }
+
+        function completeMission() {
+            const checkBox = document.getElementById('m-check');
+            if (checkBox.checked && !missionDone && lives > 0) {
+                score += 20;
+                missionDone = true;
+                checkBox.disabled = true;
+                updateGameState();
+            }
+        }
+
+        function disableAllButtons() {
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+            document.querySelectorAll('.game-card').forEach(c => c.classList.add('disabled'));
+            document.getElementById('m-check').disabled = true;
+        }
+
+        function setActiveLink(element) {
+            document.querySelectorAll('.menu-link').forEach(link => link.classList.remove('active'));
+            element.classList.add('active');
+        }
+    </script>
+</body>
+</html>
